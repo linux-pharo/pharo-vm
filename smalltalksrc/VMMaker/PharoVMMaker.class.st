@@ -206,7 +206,7 @@ PharoVMMaker >> initialize [
 	wordSizesToGenerate := #(4 8).
 	imageFormatName := self class defaultImageFormatName.
 	
-	options := #()
+	options := #( #MaxLiteralCountForCompile 255 )
 ]
 
 { #category : 'initialization' }
