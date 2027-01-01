@@ -154,7 +154,8 @@ void* allocateJITMemory(usqInt desiredSize, usqInt desiredPosition){
 	
 	pageMask = ~(getpagesize() - 1);
 
-	usqInt alignedSize = valign(max(desiredSize, 1));
+	/* Round the size up: the JIT uses all of desiredSize. */
+	usqInt alignedSize = valign(max(desiredSize, 1) + getpagesize() - 1);
 	usqInt desiredBaseAddressAligned = valign(desiredPosition);
 
 #if __APPLE__
