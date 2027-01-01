@@ -4963,7 +4963,9 @@ CoInterpreter >> temporary: offset in: theFP put: valueOop [
 
 { #category : 'image save/restore' }
 CoInterpreter >> unknownShortOrCodeSizeInKs [
-	^desiredCogCodeSize + 1023 // 1024
+	"The image header keeps the size in 16 bits, so 64Mb, which is 16r10000, would be written as 0 (the
+	 default size).  Answer the largest multiple of 64k that fits for it, 64k less."
+	^(desiredCogCodeSize + 1023 // 1024) min: 16rFFC0
 ]
 
 { #category : 'code compaction' }

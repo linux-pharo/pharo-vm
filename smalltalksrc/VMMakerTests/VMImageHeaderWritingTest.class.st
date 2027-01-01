@@ -38,6 +38,28 @@ VMImageHeaderWritingTest >> testImageHeaderWithPermanentObjects [
 ]
 
 { #category : 'tests' }
+VMImageHeaderWritingTest >> testSizeOfCodeZoneIsReadInBytes [
+
+	"The interpreter without the JIT keeps the field of the header as it is, in 1k units"
+	interpreter setDesiredCogCodeSize: 8 * 1024.
+	self saveImage.
+
+	self assert: self readHeader hdrCogCodeSize equals: 8 * 1024 * 1024
+]
+
+{ #category : 'tests' }
+VMImageHeaderWritingTest >> testSizeOfLargestCodeZoneFitsInTheHeader [
+
+	"The field has 16 bits, one too few for 64Mb in 1k units: 64k less is kept"
+	| coInterpreter |
+	coInterpreter := CogVMSimulatorLSB basicNew.
+	coInterpreter desiredCogCodeSize: 64 * 1024 * 1024.
+	self assert: coInterpreter unknownShortOrCodeSizeInKs equals: 64 * 1024 - 64.
+	coInterpreter desiredCogCodeSize: 16 * 1024 * 1024.
+	self assert: coInterpreter unknownShortOrCodeSizeInKs equals: 16 * 1024
+]
+
+{ #category : 'tests' }
 VMImageHeaderWritingTest >> testWritingImageWritesCorrectBaseAddress [
 
 	| header |

@@ -224,6 +224,9 @@ ComposedImageReader >> readHeaderFromImage: imageFileName [
 	header hdrOldSpaceSize = 0 
 		ifTrue: [ header hdrOldSpaceSize: header dataSize ].
 
+	"The file holds the size of the native method zone in 1k units, as in the other format"
+	header hdrCogCodeSize: header hdrCogCodeSize * 1024.
+
 	self extractImageVersionFrom: (header imageFormat) into: headerPtr.
 	
 	self sqImageFileClose: file.
