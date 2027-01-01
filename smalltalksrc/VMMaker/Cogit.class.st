@@ -9533,11 +9533,14 @@ Cogit >> markYoungObjectsIn: cogMethod [
 
 { #category : 'accessing' }
 Cogit >> maxCogCodeSize [
-	"We restrict the maximum size of the code zone to 16Mb to allow inter-method
-	 calls and jumps to use small offset call and jump instructions if appropriate."
+	"The code zone is small enough for the calls and jumps between methods to use the short form of the
+	 instructions: on ARMv5 they reach 32Mb, on ARMv8 128Mb, on the others 2Gb.  16Mb on 32 bits;
+	 64Mb on 64 bits, where there is room for it at cogCodeBase."
 	<api>
-	<cmacro: '() (16*1024*1024)'>
-	^16*1024*1024
+	<cmacro: '() (BytesPerWord == 8 ? 64*1024*1024 : 16*1024*1024)'>
+	^objectMemory wordSize = 8
+		ifTrue: [64*1024*1024]
+		ifFalse: [16*1024*1024]
 ]
 
 { #category : 'debugging' }

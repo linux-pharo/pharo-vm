@@ -92,6 +92,19 @@ VMCogitHelpersTest >> setUp [
 	].
 ]
 
+{ #category : 'tests' }
+VMCogitHelpersTest >> testCallReachesAcrossTheLargestCodeZone [
+
+	"A call from the first instruction of the largest code zone to its last one, and back."
+	| zoneSize start return |
+	zoneSize := cogit maxCogCodeSize.
+	{ zoneSize - 16. (zoneSize - 16) negated } do: [ :distance |
+		start := cogit methodZone freeStart.
+		self compile: [ cogit Call: start + distance ].
+		return := start + cogit backend callInstructionByteSize.
+		self assert: (cogit backend callTargetFromReturnAddress: return) equals: start + distance ]
+]
+
 { #category : 'as yet unclassified' }
 VMCogitHelpersTest >> testCheckNotSmallIntegerWithNonValidSmallIntegers [
 

@@ -906,7 +906,7 @@ CogARMv8Compiler >> cStackPointer [
 
 { #category : 'accessing' }
 CogARMv8Compiler >> callInstructionByteSize [
-	"ARM calls and jumps span +/- 32 mb, more than enough for intra-zone calls and jumps."
+	"B and BL span +/- 128 mb, more than enough for intra-zone calls and jumps."
 	^4
 ]
 
@@ -1615,7 +1615,7 @@ CogARMv8Compiler >> concretizeCall [
 	self assert: (operands at: 0) \\ 4 = 0.
 	offset := (operands at: 0) signedIntFromLong
 		- address signedIntFromLong.	"normal pc offset"
-	self assert: (self isInImmediateJumpRange: offset).	"+- 24Mb is plenty of range in code space"
+	self assert: (self isInImmediateJumpRange: offset).	"+- 128Mb is plenty of range in code space"
 	self machineCodeAt: 0 put: (self bl: offset).
 	^ machineCodeSize := 4
 ]
@@ -2006,7 +2006,7 @@ CogARMv8Compiler >> concretizeJumpLong [
 	| offset |
 	offset := (operands at: 0) signedIntFromLong
 		- address signedIntFromLong.	"normal pc offset"
-	self assert: (self isInImmediateJumpRange: offset).	"+- 24Mb is plenty of range in code space"
+	self assert: (self isInImmediateJumpRange: offset).	"+- 128Mb is plenty of range in code space"
 	self machineCodeAt: 0 put: (self b: offset). 
 	^ machineCodeSize := 4
 ]
@@ -4569,9 +4569,10 @@ CogARMv8Compiler >> isCallPrecedingReturnPC: mcpc [
 
 { #category : 'testing' }
 CogARMv8Compiler >> isInImmediateJumpRange: operand [
-	"ARM calls and jumps span +/- 32 mb, more than enough for intra-zone calls and jumps."
+	"B and BL span +/- 128 mb (a signed immediate of 26 bits, times 4), more than enough for intra-zone calls and jumps.
+	 The lowest offset, -16r8000000, is left out: Slang writes that number wrongly in C."
 	<var: #operand type: #'usqIntptr_t'>
-	^operand signedIntFromLong between: -16r2000000 and: 16r1FFFFFC
+	^operand signedIntFromLong between: -16r7FFFFFC and: 16r7FFFFFC
 ]
 
 { #category : 'testing' }
